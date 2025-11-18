@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x,24.x]
+
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE
+      - uses: actions/checkout@v4
+
+      # Setup Node.js environment
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "npm" # Caches npm dependencies
+
+      # Install dependencies
+      - name: Install Dependencies
+        run: npm ci # Uses clean install, preferred in CI environments
+
+      # Check for lint errors
+      - name: Run ESLint
+        run: npm run lint
+
+      # Run tests
+      - name: Run Tests
+        run: npm test
+
+      # Optional: Add test coverage reporting
+      - name: Generate Test Coverage
+        run: npm run test -- --coverage
